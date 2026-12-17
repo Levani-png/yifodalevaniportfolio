@@ -1,0 +1,7 @@
+[build]
+  publish = "public"
+
+[[redirects]]
+  from = "/p3r-menu.html"
+  to = "/index.html"
+  status = 200
