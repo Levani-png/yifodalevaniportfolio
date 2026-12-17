@@ -124,6 +124,16 @@ a.close{display:inline-block;text-decoration:none}
 .slots{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:6px 0 14px}.slots span{text-align:center;padding:8px 0;font-family:'Bebas Neue',sans-serif;letter-spacing:.1em;transform:skewX(-12deg);background:var(--c1);color:var(--dark)}.slots .full{background:rgba(255,255,255,.12);color:rgba(255,255,255,.4);text-decoration:line-through}
 details{border-bottom:1px solid rgba(125,230,253,.25);padding:8px 0}summary{cursor:pointer;font-weight:800;font-style:italic;color:var(--c2)}details p{margin:6px 0 0;font-size:.85rem}
 .chipbtn{background:var(--c1);color:var(--dark);border:none;font-weight:800;font-style:italic;font-size:.75rem;padding:5px 12px;cursor:pointer;text-decoration:none;transform:skewX(-12deg)}
+#blog .chips{margin-bottom:12px}
+#blog .chipbtn[aria-pressed='true']{background:#fff}
+#blog .card{display:block;width:100%;border-top:0;border-right:0;border-bottom:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+#blog .card:hover,#blog .card:focus-visible{background:rgba(22,207,251,.28)}
+#blog .card small{float:none;display:block}
+#blog .excerpt{display:block;margin-top:4px;font-size:.85rem;color:rgba(255,255,255,.8)}
+#blog article{margin-top:12px;max-width:62ch;line-height:1.75}
+#blog article h3{font-size:1.6rem;font-weight:900;font-style:italic;color:var(--c3)}
+#blog article small{display:block;margin-bottom:14px;color:var(--c2);letter-spacing:.1em}
+#blog article ul{padding-left:20px}
 .panel.glitch{animation:gl .45s steps(3) 1}@keyframes gl{0%{translate:-10px 0;filter:hue-rotate(90deg) contrast(1.6)}35%{translate:8px -3px;filter:hue-rotate(-60deg)}70%{translate:-4px 2px}100%{translate:0;filter:none}}
 #boot{position:absolute;inset:0;z-index:70;background:radial-gradient(circle at 50% 40%,#0a3280,#020b24 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:opacity .7s,visibility .7s,transform .7s}#boot.gone{opacity:0;visibility:hidden;transform:scale(1.1)}
 .bt{font-family:'Bebas Neue',sans-serif;font-size:clamp(3.5rem,14vw,10rem);letter-spacing:.08em;line-height:.9;color:#fff;text-shadow:0 0 30px var(--c1),4px 4px 0 var(--red);transform:skewX(-8deg)}.bs{font-weight:800;font-style:italic;letter-spacing:.4em;color:var(--c2)}
@@ -210,6 +220,7 @@ details{border-bottom:1px solid rgba(125,230,253,.25);padding:8px 0}summary{curs
     ['ABOUT ME','#16cffb',92,-8.5,'Who I am, what I care about and how I got here.'],
     ['MY PROJECTS','#7de6fd',64,-6.5,'A look at the things I’ve built and shipped.'],
     ['CONTACT INFO','#77fefc',40,-5,'Where to find me and the fastest way to get a reply.'],
+    ['BLOG','#77fefc',28,-4.4,'Articles, notes and behind-the-scenes write-ups.'],
     ['MY STYLE','#16cffb',18,-3.8,'The look, feel and principles behind my work.'],
     ['PAYMENT','#7de6fd',2,-2.5,'Pricing, packages and accepted payment methods.'],
     ['WHAT CAN I DO?','#77fefc',-12,-1.8,'My skills and the kinds of jobs I can take on.'],
@@ -226,13 +237,20 @@ details{border-bottom:1px solid rgba(125,230,253,.25);padding:8px 0}summary{curs
     'ABOUT ME':'<p>Hi, I’m <b>Your Name</b>, a creative who loves turning rough ideas into polished, memorable work. Add a short story about yourself here.</p>'+chips(['Creative','Detail-obsessed','Fast learner','Team player']),
     'MY PROJECTS':card('Project One','A short description of what it is and what you did.','2025 // WEB')+card('Project Two','Another highlight with the result or impact it had.','2024 // APP')+card('Project Three','Something fun or experimental you’re proud of.','2024 // GAME'),
     'CONTACT INFO':rows([['EMAIL','you@example.com'],['DISCORD','yourname'],['GITHUB','github.com/yourname'],['LOCATION','Your City / Timezone'],['REPLY TIME','Usually within 24 hours']]),
+    'BLOG':'<div id="blog"></div>',
     'MY STYLE':'<p>Bold, clean and a little theatrical. I like strong contrast, sharp type and motion with purpose.</p>'+chips(['Minimal','High contrast','Playful motion','Accessible']),
     'PAYMENT':rows([['BASIC','$50 // small tasks'],['STANDARD','$150 // full feature'],['PREMIUM','$400+ // complete project'],['METHODS','PayPal, bank transfer, crypto'],['TERMS','50% upfront, 50% on delivery']]),
     'WHAT CAN I DO?':bars([['Web design',90],['Front-end dev',85],['UI / UX',80],['Branding',70],['Animation',65]])
   };
+  const BLOG_POSTS=[
+    {slug:'hello-world',title:'Hello, world',date:'2026-12-01',tags:['news'],excerpt:'Welcome to the blog.',
+      body:'<p>Welcome to the <strong>blog</strong>.</p><h4>What to expect</h4><ul><li>Case studies</li><li>Tutorials</li><li>Notes from the build</li></ul>'},
+    {slug:'nobilis-legal',title:'How I built Nobilis Legal',date:'2026-11-12',tags:['web','supabase'],excerpt:'A look at the stack behind a law firm website.',
+      body:'<p>HTML, CSS and JavaScript on the front, <strong>Supabase</strong> for data and <strong>Netlify</strong> for hosting.</p>'}
+  ];
   let lv=1;try{lv=(+localStorage.getItem('lv')||0)+1;localStorage.setItem('lv',lv)}catch(e){}
-  const ACC=['#ff003c','#ff7a00','#ffc400','#00d98a','#a24bff','#ff3df0','#ff5e5e','#00b7ff','#ff003c'];
-  const ARC=['0 — THE FOOL','I — THE MAGICIAN','II — THE PRIESTESS','III — THE EMPRESS','IV — THE EMPEROR','V — THE HIEROPHANT','VI — THE LOVERS','VII — THE CHARIOT','VIII — JUSTICE'];
+  const ACC=['#ff003c','#ff7a00','#ffc400','#00e0ff','#00d98a','#a24bff','#ff3df0','#ff5e5e','#00b7ff','#ff003c'];
+  const ARC=['0 — THE FOOL','I — THE MAGICIAN','II — THE PRIESTESS','IX — THE HERMIT','III — THE EMPRESS','IV — THE EMPEROR','V — THE HIEROPHANT','VI — THE LOVERS','VII — THE CHARIOT','VIII — JUSTICE'];
   const cp=(k,v)=>`<button class='row copy' data-copy='${v}'><b>${k}</b><span>${v} ⧉</span></button>`;
   const pc=(t,d,tag,g)=>`<div class='card'><div class='thumb' style='background:${g}'></div><b>${t}</b><small>${tag}</small><p>${d}</p></div>`;
   const opt=(n,p)=>`<label class='opt'><input type='checkbox' data-p='${p}'>${n}<em>$${p}</em></label>`;
@@ -305,7 +323,7 @@ details{border-bottom:1px solid rgba(125,230,253,.25);padding:8px 0}summary{curs
     try{history.replaceState(null,'','#'+slug(ITEMS[i].id))}catch(e){}
     bindPanel();
     wipe.classList.add('on'); wipe.setAttribute('aria-hidden','false'); sfx('confirm');
-    setTimeout(()=>$('close').focus(),500);
+    setTimeout(()=>{if(open) ($('blog')?.querySelector('button')||$('close')).focus()},500);
   }
   function closePreview(){
     if(!open) return; open=false;
@@ -439,7 +457,35 @@ details{border-bottom:1px solid rgba(125,230,253,.25);padding:8px 0}summary{curs
   function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')}
   function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),1600)}
   function music(){}
+  function bindBlog(blog){
+    const tags=['all',...new Set(BLOG_POSTS.flatMap(post=>post.tags))];
+    let tag='all';
+    const showPosts=()=>{
+      blog.innerHTML=`<div class="chips" role="group" aria-label="Filter posts by tag">${tags.map(name=>`<button class="chipbtn" type="button" data-tag="${name}" aria-pressed="${name===tag}">${name.toUpperCase()}</button>`).join('')}</div>`+
+        BLOG_POSTS.filter(post=>tag==='all'||post.tags.includes(tag)).map(post=>`<button class="card" type="button" data-post="${post.slug}"><b>${post.title}</b><small><time datetime="${post.date}">${post.date}</time></small><span class="excerpt">${post.excerpt}</span></button>`).join('');
+    };
+    blog.onclick=event=>{
+      const button=event.target.closest('button');
+      if(!button) return;
+      if(button.dataset.tag){
+        tag=button.dataset.tag;
+        showPosts();
+        blog.querySelector('[aria-pressed="true"]').focus();
+      }else if(button.dataset.post){
+        const post=BLOG_POSTS.find(entry=>entry.slug===button.dataset.post);
+        blog.innerHTML=`<button class="chipbtn" type="button" data-back="${post.slug}">← BACK TO POSTS</button><article><h3 tabindex="-1">${post.title}</h3><small><time datetime="${post.date}">${post.date}</time> // ${post.tags.join(', ')}</small>${post.body}</article>`;
+        blog.querySelector('h3').focus();
+      }else if(button.dataset.back){
+        showPosts();
+        blog.querySelector(`[data-post="${button.dataset.back}"]`).focus();
+      }
+    };
+    showPosts();
+  }
+
   function bindPanel(){
+    const blog=$('blog');
+    if(blog) bindBlog(blog);
     const q=s=>document.querySelectorAll('#pb '+s);
     q('[data-copy]').forEach(b=>b.onclick=()=>{const v=b.dataset.copy;try{navigator.clipboard.writeText(v).then(()=>toast('COPIED // '+v),()=>toast(v))}catch(e){toast(v)}sfx('confirm')});
     q('.thumb').forEach(t=>t.onclick=()=>{t.classList.toggle('big');sfx('move')});
