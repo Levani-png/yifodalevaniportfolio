@@ -1,15 +1,15 @@
-# Portfolio – Persona 3 Reload style pause menu
+# გაშვება
 
-Frontend in `public/`, tiny Express server in `server.js`.
+საჭიროა Node.js 22.13 ან უფრო ახალი.
 
-## Run locally
-```
-npm install
-npm start
-```
-Then open http://localhost:3000
+1. `npm install`
+2. `.env.example` დააკოპირე `.env` სახელით და ჩაწერე შენი ემაილი.
+3. `npm run hash`, შეიყვანე პაროლი (მინიმუმ 12 სიმბოლო) და მიღებული `ADMIN_PASSWORD_HASH=...` ხაზი ჩასვი `.env`-ში.
+4. `npm start` და გახსენი http://localhost:3000
 
-## Layout
-- `server.js` – serves `public/`, injects `music.js`, sets security headers
-- `music.js` – plays `public/song.mp3`, follows the SOUND button
-- `public/` – `index.html`, `css/`, `js/`, `img/`, `song.mp3`
+ადმინი: http://localhost:3000/#admin
+
+## ჰოსტინგი
+- საჭიროა Node სერვერი (Render, Railway, VPS). სტატიკური ჰოსტინგი არ გამოდგება.
+- მონაცემები ინახება `data/site.db` ფაილში. ჰოსტზე საჭიროა მუდმივი დისკი (`DATA_DIR`), თორემ redeploy-ზე წაიშლება.
+- production-ში დააყენე `NODE_ENV=production` და საიტი HTTPS-ზე იყოს.

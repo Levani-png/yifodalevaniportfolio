@@ -47,43 +47,31 @@
     'SYSTEM':`<div class='row'><b>THEME</b><button class='chipbtn' id='theme'>DAY / NIGHT</button></div><div class='row'><b>RÉSUMÉ</b><a class='chipbtn' href='resume.pdf' download>DOWNLOAD CV</a></div><div class='row'><b>STAFF</b><a class='chipbtn' href='#admin'>ADMIN LOGIN</a></div><div class='row'><b>VISITOR RANK</b><span>LV ${lv}</span></div>`
   });
   
-  // ===== API LAYER (friend: set API.base to the real server; see the endpoint list) =====
-  // Endpoints: GET /posts, GET /reviews, POST /reviews, POST /contact, POST /auth/login, POST /auth/logout,
-  // GET|POST /admin/{posts|reviews|projects}, PUT|PATCH|DELETE /admin/{posts|reviews|projects}/:id
-  // Errors: non-2xx with JSON {error:'message'}. 401 sends the admin back to the login screen.
-  const API={base:'',token:null};
+  // Backend: see src/api.js. Login uses an httpOnly cookie.
+  const API={base:'/api'};
   const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
   function md(s){
     const t=esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>').replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href=\"$2\" target=\"_blank\" rel=\"noopener noreferrer\">$1</a>');
     return t.split(/\n{2,}/).map(b=>/^#{1,3} /.test(b)?'<h4>'+b.replace(/^#+ /,'')+'</h4>':/^- /m.test(b)?'<ul>'+b.split('\n').map(l=>'<li>'+l.replace(/^- /,'')+'</li>').join('')+'</ul>':'<p>'+b.replace(/\n/g,'<br>')+'</p>').join('');
   }
-  const DB={posts:[{id:1,title:'Hello, world',slug:'hello-world',tags:['news'],date:'2026-12-01',status:'published',excerpt:'Welcome to the blog.',content:'Welcome to the **blog**.\n\n## What to expect\n\n- Case studies\n- Tutorials\n- Notes from the build'},{id:2,title:'How I built Nobilis Legal',slug:'nobilis-legal',tags:['web','supabase'],date:'2026-11-12',status:'published',excerpt:'A look at the stack behind a law firm website.',content:'HTML, CSS and JavaScript on the front, **Supabase** for data and **Netlify** for hosting.'}],
-    reviews:[{id:1,name:'Client Name',role:'Law firm',rating:5,msg:'Fast, creative and a joy to work with.',status:'approved'},{id:2,name:'Another Client',role:'Startup',rating:4,msg:'Delivered exactly what we imagined.',status:'pending'}],projects:[]};
-  async function mock(m,p,b){
-    await new Promise(r=>setTimeout(r,350));
-    if(p.startsWith('/admin')&&!API.token) throw new Error('Unauthorized');
-    if(p==='/auth/login'){ if(b.password!=='demo') throw new Error('Invalid credentials'); API.token='demo'; return {ok:1} }
-    if(p==='/posts') return DB.posts.filter(x=>x.status==='published');
-    if(p==='/reviews'&&m==='GET') return DB.reviews.filter(x=>x.status==='approved');
-    if(p==='/reviews'){ DB.reviews.push({id:Date.now(),status:'pending',...b}); return {ok:1} }
-    if(p==='/contact'){ if(!b.message) throw new Error('Message required'); return {ok:1} }
-    const [,,col,id]=p.split('/'), L=DB[col]; if(!L) throw new Error('Not found');
-    if(m==='GET') return L;
-    if(m==='POST'){ const o={id:Date.now(),slug:slug(b.title||'x'),date:new Date().toISOString().slice(0,10),...b}; L.push(o); return o }
-    const i=L.findIndex(x=>x.id==id); if(i<0) throw new Error('Not found');
-    if(m==='DELETE') L.splice(i,1); else Object.assign(L[i],b);
-    return {ok:1};
-  }
   async function api(m,p,b){
-    if(!API.base) return mock(m,p,b);
-    const r=await fetch(API.base+p,{method:m,credentials:'include',headers:Object.assign({'Content-Type':'application/json'},API.token?{Authorization:'Bearer '+API.token}:{}),body:b?JSON.stringify(b):undefined});
-    const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(r.status===401?'Unauthorized':(j.error||'HTTP '+r.status)); return j;
+    const r=await fetch(API.base+p,{method:m,credentials:'same-origin',headers:{'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});
+    const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||'HTTP '+r.status); return j;
   }
   const bad=e=>`<p class='st bad'>ERROR // ${esc(e.message)} <button class='chipbtn' data-retry='1'>RETRY</button></p>`;
   const EXTRA={admin:{id:'ADMIN',desc:'Staff area.'}};
   const RENDER={};
   const rt=p=>Math.max(1,Math.ceil(p.content.split(/\s+/).length/200));
   ACC.push('#00e0ff'); ARC.push('IX \u2014 THE HERMIT');
+
+  RENDER['MY PROJECTS']=async el=>{
+    const G=['linear-gradient(120deg,#14372A,#2f7a5a)','linear-gradient(120deg,#ff003c,#7a0a5a)','linear-gradient(120deg,#0a3280,#77fefc)'];
+    const load=async()=>{el.innerHTML=`<p class='st'>LOADING PROJECTS\u2026</p>`;try{const list=await api('GET','/projects');
+      el.innerHTML=list.map((p,i)=>pc(esc(p.title),esc(p.desc)+(p.link?` <a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--c3)">${esc(p.link.replace(/^https?:\/\//,''))} \u2197</a>`:''),'PROJECT',G[i%G.length])).join('')||`<p class='st'>NO PROJECTS YET</p>`;bindPanel()}catch(e){el.innerHTML=bad(e)}};
+    el.onclick=e=>{if(e.target.closest('[data-retry]')) load()};
+    el.onsubmit=null;
+    load();
+  };
 
   RENDER['BLOG']=async el=>{
     let posts=[],tag='ALL';
@@ -131,32 +119,32 @@
 
   RENDER['ADMIN']=el=>{
     let tab='posts',L=[],edit=null;
-    const login=m=>{el.innerHTML=`<p class='st'>STAFF ONLY${API.base?'':' // DEMO MODE: password \u201cdemo\u201d'}</p><form class='f' id='lf'><input name='email' type='email' placeholder='Email' required><input name='password' type='password' placeholder='Password' required><button class='close'>LOG IN</button><p class='st bad'>${esc(m||'')}</p></form>`};
+    const login=m=>{el.innerHTML=`<p class='st'>STAFF ONLY</p><form class='f' id='lf'><input name='email' type='email' placeholder='Email' required><input name='password' type='password' placeholder='Password' required><button class='close'>LOG IN</button><p class='st bad'>${esc(m||'')}</p></form>`};
     const FORMS={posts:`<input name='title' placeholder='Title' required><input name='tags' placeholder='tags, comma separated'><input name='excerpt' placeholder='Short excerpt'><textarea name='content' placeholder='Markdown content' required></textarea><select name='status'><option>published</option><option>draft</option></select>`,
       projects:`<input name='title' placeholder='Title' required><textarea name='desc' placeholder='Description'></textarea><input name='link' placeholder='https://\u2026'>`};
-    const rowsOf=()=>L.map(x=>`<div class='row'><b>${esc(x.title||x.name)}</b><span>${esc(x.status||'')} ${tab==='reviews'?`<button class='chipbtn' data-st='approved' data-id='${x.id}'>APPROVE</button> <button class='chipbtn' data-st='hidden' data-id='${x.id}'>HIDE</button>`:`<button class='chipbtn' data-edit='${x.id}'>EDIT</button>`} <button class='chipbtn' data-del='${x.id}'>DELETE</button></span></div>${tab==='reviews'?`<p class='st'>\u201c${esc(x.msg)}\u201d</p>`:''}`).join('')||`<p class='st'>NOTHING HERE YET</p>`;
+    const rowsOf=()=>L.map(x=>`<div class='row'><b>${esc(x.title||x.name)}</b><span>${esc(x.status||'')} ${tab==='reviews'?`<button class='chipbtn' data-st='approved' data-id='${x.id}'>APPROVE</button> <button class='chipbtn' data-st='hidden' data-id='${x.id}'>HIDE</button>`:FORMS[tab]?`<button class='chipbtn' data-edit='${x.id}'>EDIT</button>`:''} <button class='chipbtn' data-del='${x.id}'>DELETE</button></span></div>${tab==='reviews'?`<p class='st'>\u201c${esc(x.msg)}\u201d</p>`:''}${tab==='messages'?`<p class='st'>${esc(x.date)} // ${esc(x.contact)} // ${esc(x.type)} // ${esc(x.budget)}<br>${esc(x.message)}</p>`:''}`).join('')||`<p class='st'>NOTHING HERE YET</p>`;
     const shell=async()=>{
-      el.innerHTML=`<div class='chips'>${['posts','reviews','projects'].map(t=>`<button class='chipbtn${t===tab?' on':''}' data-tab='${t}'>${t.toUpperCase()}</button>`).join('')}<button class='chipbtn' data-out='1'>LOG OUT</button></div><div id='ab'><p class='st'>LOADING\u2026</p></div>`;
+      el.innerHTML=`<div class='chips'>${['posts','reviews','projects','messages'].map(t=>`<button class='chipbtn${t===tab?' on':''}' data-tab='${t}'>${t.toUpperCase()}</button>`).join('')}<button class='chipbtn' data-out='1'>LOG OUT</button></div><div id='ab'><p class='st'>LOADING\u2026</p></div>`;
       try{L=await api('GET','/admin/'+tab);
         $('ab').innerHTML=(FORMS[tab]?`<form class='f' id='af'><b>${edit?'EDIT ENTRY':'NEW ENTRY'}</b>${FORMS[tab]}<button class='close'>SAVE</button><p class='st' id='am'></p></form>`:'')+rowsOf();
         if(edit){const x=L.find(y=>y.id==edit),f=$('af');if(x&&f)Object.keys(FORMS[tab]?{title:1,tags:1,excerpt:1,content:1,status:1,desc:1,link:1}:{}).forEach(k=>{if(f.elements[k])f.elements[k].value=Array.isArray(x[k])?x[k].join(', '):(x[k]||'')})}
-      }catch(e){ if(e.message==='Unauthorized'){API.token=null;login('Please log in.')} else $('ab').innerHTML=bad(e) }
+      }catch(e){ if(e.message==='Unauthorized'){login('Please log in.')} else $('ab').innerHTML=bad(e) }
     };
     el.onclick=async e=>{
       const t=e.target.closest('button[data-tab],[data-out],[data-del],[data-st],[data-edit],[data-retry]'); if(!t) return;
       if(t.dataset.tab){tab=t.dataset.tab;edit=null;return shell()}
       if(t.dataset.retry) return shell();
-      if(t.dataset.out){try{await api('POST','/auth/logout')}catch(x){} API.token=null;return login()}
+      if(t.dataset.out){try{await api('POST','/auth/logout')}catch(x){} return login()}
       if(t.dataset.edit){edit=t.dataset.edit;return shell()}
       if(t.dataset.del){ if(!t.dataset.arm){t.dataset.arm=1;t.textContent='SURE?';return} try{await api('DELETE','/admin/'+tab+'/'+t.dataset.del)}catch(x){toast(x.message)} return shell() }
       if(t.dataset.st){try{await api('PATCH','/admin/reviews/'+t.dataset.id,{status:t.dataset.st})}catch(x){toast(x.message)} shell()}
     };
     el.onsubmit=async e=>{
       e.preventDefault(); const f=e.target;
-      if(f.id==='lf'){ try{const r=await api('POST','/auth/login',Object.fromEntries(new FormData(f)));if(r&&r.token)API.token=r.token;shell()}catch(x){login(x.message)} return }
+      if(f.id==='lf'){ try{await api('POST','/auth/login',Object.fromEntries(new FormData(f)));shell()}catch(x){login(x.message)} return }
       const d=Object.fromEntries(new FormData(f)); if(d.tags!==undefined) d.tags=d.tags.split(',').map(s=>s.trim()).filter(Boolean);
       f.querySelector('button').disabled=true; $('am').textContent='SAVING\u2026';
-      try{await api(edit?'PUT':'POST','/admin/'+tab+(edit?'/'+edit:''),d);edit=null;sfx('confirm');shell()}catch(x){ if(x.message==='Unauthorized'){API.token=null;login('Session expired.')} else {f.querySelector('button').disabled=false;$('am').className='st bad';$('am').textContent='ERROR // '+x.message} }
+      try{await api(edit?'PUT':'POST','/admin/'+tab+(edit?'/'+edit:''),d);edit=null;sfx('confirm');shell()}catch(x){ if(x.message==='Unauthorized'){login('Session expired.')} else {f.querySelector('button').disabled=false;$('am').className='st bad';$('am').textContent='ERROR // '+x.message} }
     };
     shell();
   };
