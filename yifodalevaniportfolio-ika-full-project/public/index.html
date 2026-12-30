@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Persona 3 Reload — Pause Menu</title>
+<meta name="claude:search" content="An interactive Persona 3 Reload style pause menu with slanted cyan menu text, a red and white selector cursor, underwater bubbles and a time-of-day HUD. Navigate with arrow keys or mouse; upload your own background image or video. Resembles a video game UI recreation.">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Montserrat:ital,wght@0,600;0,800;1,800;1,900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<div class="stage" id="stage">
+  <img class="bg-media" id="bg-gif" alt="" />
+  <canvas class="layer" id="bg-canvas"></canvas>
+  <video class="bg-media" id="bg-video" autoplay loop muted playsinline></video>
+  <div class="layer tint"></div>
+  <canvas class="layer" id="fx-canvas"></canvas>
+  <div class="layer rays"></div>
+
+  <div class="wm-left" id="wm">SKILL</div>
+  <div class="wm-right">PORTFOLIO 2026</div>
+
+  <div id="hero" hidden></div>
+
+  <div class="hud-tl">
+    <button class="btn" id="replay"><span>↺ REPLAY INTRO</span></button>
+    <button class="btn" id="sound"><span id="sound-l">♪ SOUND: ON</span></button>
+    <button class="btn" id="upload"><span>+ CUSTOM BG</span></button>
+    <button class="btn" id="reset" hidden><span>↺ DEFAULT BG</span></button>
+    <input type="file" id="file" accept="image/*,video/*" hidden />
+  </div>
+
+  <div class="hud-tr">
+    <div class="date" id="time" role="button" tabindex="0" title="Click to cycle time of day">
+      <div class="date-in"><div class="date-num">4 / 20</div><div class="date-day">MON</div><div class="badge" id="badge">AFTER SCHOOL</div></div>
+    </div>
+    <div class="sub">
+      <div class="moon"><i></i><span>AVAILABLE FOR WORK</span></div>
+      <div class="yen"><b>★</b>YOUR NAME</div>
+    </div>
+  </div>
+
+  <main class="menu-wrap" aria-label="Pause menu">
+    <div class="menu" id="menu"><div class="cursor" id="cursor" aria-hidden="true"><div class="cur-red"></div><div class="cur-white"></div></div></div>
+  </main>
+
+  <footer class="hud-br">
+    <div class="tip"><div class="tip-k" id="tk">COMMAND // SKILL</div><div class="tip-d" id="td"></div></div>
+    <div class="tip-line"></div>
+    <div class="keys">
+      <span><span class="key">↑↓</span>SELECT</span><span><span class="key">ENTER</span>CONFIRM</span><span><span class="key">R</span>INTRO</span><span><span class="key">M</span>SOUND</span>
+    </div>
+  </footer>
+
+  <div class="layer vignette"></div>
+  <div class='ticker'><div>NEWS // NOW BOOKING PROJECTS FOR 2027 &nbsp;&nbsp;◆&nbsp;&nbsp; NEW CASE STUDY LIVE &nbsp;&nbsp;◆&nbsp;&nbsp; REPLIES WITHIN 24 HOURS &nbsp;&nbsp;◆&nbsp;&nbsp; NOW BOOKING PROJECTS FOR 2027 &nbsp;&nbsp;◆&nbsp;&nbsp; NEW CASE STUDY LIVE &nbsp;&nbsp;◆&nbsp;&nbsp; REPLIES WITHIN 24 HOURS</div></div>
+  <div id='toast'></div>
+  <div id='boot'><div class='bt'>YOUR NAME</div><div class='bs'>PORTFOLIO // 2026</div><div class='bl'><i></i></div><div class='bp' id='bp'>PRESS ANY KEY</div></div>
+
+  <div class="wipe" id="wipe" aria-hidden="true">
+    <div class="ring o"></div><div class="ring i"></div>
+    <div class="panel" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="panel-in">
+      <div class="tag">PORTFOLIO // MENU</div>
+      <div class="ptitle" id="pt">SKILL</div>
+      <div class="pbody" id="pb"></div>
+      <button class="close" id="close">← BACK TO MENU<span class="esc"> (ESC)</span></button>
+    </div></div>
+  </div>
+</div>
+
+<script src="js/script.js" defer></script>
+<script src="music.js" defer></script>
+</body>
+</html>

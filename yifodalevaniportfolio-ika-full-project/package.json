@@ -1,0 +1,1 @@
+{"name":"p3-menu-backend","private":true,"scripts":{"start":"node server.js"},"dependencies":{"express":"^5.3.0","express-rate-limit":"^8.7.6","helmet":"^9.0.0"}}
